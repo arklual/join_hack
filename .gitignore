@@ -1,0 +1,11 @@
+.env
+nginx/certs/
+front/node_modules/
+front/dist/
+admin/node_modules/
+admin/dist/
+back/build/
+back/.gradle/
+*.class
+*.jar
+*.log

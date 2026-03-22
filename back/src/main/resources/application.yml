@@ -1,0 +1,90 @@
+spring:
+  application:
+    name: join-back
+  profiles:
+    active: local
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+
+telegram:
+  bot-token: ${TELEGRAM_BOT_TOKEN:test-bot-token}
+  webapp-url: ${TELEGRAM_WEBAPP_URL:}
+  webhook-url: ${TELEGRAM_WEBHOOK_URL:https://join-afisha.ru}
+
+parser:
+  enabled: true
+  schedule:
+    cron: "0 0 3 * * *"
+  sources:
+    kudago:
+      enabled: true
+      base-url: https://kudago.com/public-api/v1.4
+      locations:
+        - msk
+        - spb
+      page-size: 100
+      max-pages: 50
+      request-delay-ms: 500
+    timepad:
+      enabled: false
+      base-url: https://api.timepad.ru/v1
+      token: ${TIMEPAD_API_TOKEN:}
+      limit: 100
+      max-pages: 50
+      request-delay-ms: 200
+  defaults:
+    future-days: 90
+
+icebreaker:
+  enabled: ${ICEBREAKER_ENABLED:true}
+  api-key: ${GEMINI_API_KEY:}
+  model: ${GEMINI_MODEL:gemini-2.0-flash}
+  suggestions-count: 3
+
+---
+spring:
+  config:
+    activate:
+      on-profile: local
+  datasource:
+    url: jdbc:postgresql://localhost:5432/join_db
+    username: join_user
+    password: join_password
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+server:
+  port: 8080
+
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:join_db}
+    username: ${DB_USERNAME:join_user}
+    password: ${DB_PASSWORD:join_password}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+
+server:
+  port: ${SERVER_PORT:8080}
+
+logging:
+  level:
+    com.join.back.security: INFO
